@@ -1,0 +1,259 @@
+---
+interface Props {
+	totalBrokerCount: number;
+	licensedBrokerCount: number;
+	warningBrokerCount: number;
+	updatedDateLabel: string;
+}
+
+const { totalBrokerCount, licensedBrokerCount, warningBrokerCount, updatedDateLabel } =
+	Astro.props;
+---
+
+<section class="section summary" id="summary" aria-labelledby="summaryTitle">
+  <div class="container">
+    <h2 class="section-title center" id="summaryTitle">Ringkasan Data Fursapedia</h2>
+    <div class="summary-grid">
+      <article class="stat-dark">
+        <div class="stat-head">
+          <span class="stat-label">Broker terdaftar</span>
+          <strong class="stat-number">{String(totalBrokerCount).padStart(2, "0")}</strong>
+        </div>
+        <p class="stat-note">{licensedBrokerCount} berizin Bappebti aktif</p>
+        <img class="stat-dots" src="/assets/images/decoration-broker-dots.svg" alt="" aria-hidden="true" />
+        <a class="stat-cta light" href="#summary">
+          Bandingkan Broker
+          <span class="arrow-circle dark-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 16V7H8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
+      </article>
+
+      <div class="summary-stack">
+        <article class="stat-light stat-sources">
+          <div class="stat-head">
+            <span class="stat-label">Sumber data resmi</span>
+            <strong class="stat-number">05</strong>
+          </div>
+          <div class="source-chips">
+            <span>BAPPEBTI</span><span>JFX</span><span>ICDX</span><span>KBI</span><span>ICH</span>
+          </div>
+        </article>
+
+        <article class="stat-light stat-updated">
+          <div class="updated-head">
+            <img src="/assets/images/decoration-status-halo.svg" alt="" width="26" height="26" />
+            <span>Data diperbarui</span>
+          </div>
+          <strong>{updatedDateLabel}</strong>
+          <a href="#summary">Lihat metodologi verifikasi</a>
+        </article>
+      </div>
+
+      <div class="summary-stack">
+        <article class="stat-light stat-warning">
+          <div class="stat-head">
+            <span class="stat-label">Peringatan aktif</span>
+            <strong class="stat-number">{String(warningBrokerCount).padStart(2, "0")}</strong>
+          </div>
+          <p class="stat-note">Broker dengan status peringatan di data regulator</p>
+          <a class="stat-cta dark" href="/?warning=1#direktori">
+            Lihat Daftar
+            <span class="arrow-circle light-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 16V7H8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </a>
+        </article>
+
+        <article class="stat-navy">
+          <span>Cek Broker<br />Sekarang</span>
+          <span class="arrow-circle light-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 16V7H8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.summary { padding-top: 84px; }
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1.08fr 1fr;
+  gap: 20px;
+  margin-top: 42px;
+}
+.summary-stack { display: flex; flex-direction: column; gap: 20px; }
+
+.stat-dark {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 424px;
+  padding: 34px 38px 30px;
+  background: var(--navy-900);
+  border-radius: 24px;
+  color: #fff;
+  overflow: hidden;
+  transition: background-color .28s ease, color .28s ease;
+}
+.stat-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.stat-label { font-size: clamp(16px, 1.15vw, 20px); font-weight: 500; }
+.stat-number {
+  font-family: var(--font-heading);
+  font-size: clamp(64px, 7vw, 132px);
+  font-weight: 300;
+  line-height: .82;
+  letter-spacing: -0.03em;
+}
+.stat-note { margin-top: 4px; font-size: 15px; color: #cfdae5; }
+.stat-dark .stat-note { text-align: right; color: #d7e2ec; }
+.stat-dots { width: 100%; max-width: 470px; margin: auto 0 26px; opacity: .95; }
+.stat-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-radius: 1000px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+.stat-cta.light {
+  height: 82px;
+  padding: 8px 10px 8px 36px;
+  background: #fff;
+  color: var(--navy-900);
+  font-size: clamp(22px, 2vw, 30px);
+}
+.stat-cta.dark {
+  height: 60px;
+  margin-top: auto;
+  padding: 6px 8px 6px 24px;
+  background: var(--navy-900);
+  color: #fff;
+  font-size: clamp(18px, 1.5vw, 22px);
+}
+.arrow-circle {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.arrow-circle svg { width: 25px; height: 25px; }
+.dark-arrow { background: #071c2d; color: #fff; }
+.light-arrow { background: #fff; color: var(--navy-900); }
+.stat-cta.dark .arrow-circle { width: 46px; height: 46px; }
+
+.stat-light {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 32px;
+  background: #fff;
+  border-radius: 24px;
+  transition: background-color .28s ease, color .28s ease;
+}
+.stat-light .stat-label { color: var(--ink-800); font-weight: 500; }
+.stat-light .stat-number { color: var(--navy-900); font-size: clamp(58px, 5vw, 88px); }
+.stat-label,
+.stat-note,
+.stat-updated strong,
+.stat-updated a,
+.source-chips span,
+.stat-cta.dark,
+.stat-cta.dark .arrow-circle { transition: color .28s ease, background-color .28s ease; }
+.stat-sources { flex: 1; justify-content: space-between; min-height: 246px; }
+.source-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.source-chips span {
+  padding: 9px 22px;
+  background: var(--navy-900);
+  color: #fff;
+  border-radius: 1000px;
+  font-size: 17px;
+}
+.stat-updated { padding: 22px 28px; }
+.updated-head { display: flex; align-items: center; gap: 10px; font-size: 15.5px; }
+.stat-updated strong {
+  display: block;
+  margin: 4px 0 2px;
+  color: var(--navy-900);
+  font-family: var(--font-heading);
+  font-size: 28px;
+}
+.stat-updated a { color: #4a5765; font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; }
+
+.stat-warning { flex: 1; min-height: 234px; }
+.stat-warning .stat-note { color: #3f4a56; font-size: 16px; margin-top: 8px; }
+.stat-navy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 150px;
+  padding: 26px 30px;
+  background: var(--navy-900);
+  border-radius: 24px;
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: clamp(24px, 2vw, 32px);
+  font-weight: 700;
+  line-height: 1.15;
+  transition: background-color .28s ease, color .28s ease;
+}
+
+/* Warna kartu ringkasan saat hover (mengikuti referensi desain) */
+@media (hover: hover) {
+  .stat-dark:hover { background: #0046ff; }
+  .stat-dark:hover .stat-note { color: #e8f1ff; }
+
+  .stat-sources:hover { background: #2df93b; }
+  .stat-sources:hover .stat-label,
+  .stat-sources:hover .stat-number { color: #04240c; }
+  .stat-sources:hover .source-chips span { background: #11d31f; color: #04240c; }
+
+  .stat-updated:hover { background: var(--navy-900); color: #fff; }
+  .stat-updated:hover strong { color: #fff; }
+  .stat-updated:hover a { color: #c9d4e0; }
+
+  .stat-warning:hover { background: #cd1540; color: #fff; }
+  .stat-warning:hover .stat-label,
+  .stat-warning:hover .stat-number,
+  .stat-warning:hover .stat-note { color: #fff; }
+  .stat-warning:hover .stat-cta.dark { background: #fff; color: #0b0f14; }
+  .stat-warning:hover .stat-cta.dark .arrow-circle { background: #05070a; color: #fff; }
+
+  .stat-navy:hover { background: var(--accent-yellow); color: #0b0f14; }
+  .stat-navy:hover .arrow-circle { background: #05070a; color: var(--accent-yellow); }
+}
+@media (max-width: 1280px) {
+  .summary-grid { grid-template-columns: 1.35fr 1fr 1fr; }
+}
+@media (max-width: 1180px) {
+  .summary-grid { grid-template-columns: 1fr 1fr; }
+  .stat-dark { grid-column: 1 / -1; min-height: 360px; }
+  .stat-dots { max-width: 420px; }
+}
+@media (max-width: 960px) {
+  .summary { padding-top: 56px; }
+}
+@media (max-width: 760px) {
+  .summary-grid { grid-template-columns: 1fr; }
+  .stat-dark { grid-column: auto; }
+  .stat-number { font-size: 84px; }
+  .stat-light .stat-number { font-size: 66px; }
+  .stat-dark { min-height: 330px; padding: 28px; }
+  .stat-cta.light { height: 68px; padding-left: 26px; font-size: 22px; }
+  .stat-cta.light .arrow-circle { width: 50px; height: 50px; }
+  .stat-updated strong { font-size: 24px; }
+}
+@media (max-width: 480px) {
+  .stat-head { gap: 12px; }
+}
+</style>

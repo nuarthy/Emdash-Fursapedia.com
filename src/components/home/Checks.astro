@@ -1,0 +1,170 @@
+---
+const checks = [
+	{
+		title: "Kenali Broker Sebelum Memilih",
+		description: "Panduan singkat memilih broker sebelum membuka akun trading.",
+	},
+	{
+		title: "Identitas Perusahaan",
+		description: "Nama badan hukum, brand, dan informasi perusahaan broker.",
+	},
+	{
+		title: "Status Legalitas",
+		description: "Status izin Bappebti, keanggotaan bursa, dan riwayat sanksi.",
+	},
+	{
+		title: "Bursa & Kliring",
+		description: "Bursa tempat terdaftar dan lembaga kliring yang menaungi dana Anda.",
+	},
+	{
+		title: "Riwayat Verifikasi",
+		description: "Jejak verifikasi data dan tanggal pembaruan terakhir tiap broker.",
+	},
+];
+
+const activeIndex = 1;
+---
+
+<section class="section checks" id="checks" aria-labelledby="checksTitle">
+  <div class="container">
+    <h2 class="section-title" id="checksTitle">Apa yang Bisa Anda Periksa di Fursapedia?</h2>
+    <div class="check-row" id="checkRow">
+      {checks.map((check, index) => (
+        <button
+          class:list={["check-card", { active: index === activeIndex }]}
+          type="button"
+          data-index={index}
+          aria-expanded={index === activeIndex ? "true" : "false"}
+        >
+          <span class="check-num">{String(index + 1).padStart(2, "0")}</span>
+          <span class="check-vertical">{check.title}</span>
+          <span class="check-expanded">
+            <span class="check-icon"><img src="/assets/icons/illustration-identitas-perusahaan-blue.svg" alt="" width="66" height="73" /></span>
+            <span class="check-content">
+              <span class="check-title">{check.title}</span>
+              <span class="check-desc">{check.description}</span>
+            </span>
+          </span>
+        </button>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const cards = Array.from(document.querySelectorAll("#checkRow .check-card"));
+
+    cards.forEach((card) => {
+      card.addEventListener("click", () => {
+        cards.forEach((other) => {
+          const active = other === card;
+          other.classList.toggle("active", active);
+          other.setAttribute("aria-expanded", String(active));
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+.checks { padding-top: 26px; }
+.check-row {
+  display: flex;
+  gap: 20px;
+  height: 420px;
+  margin-top: 34px;
+}
+.check-card {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 26px 20px 22px;
+  background: #fff;
+  border: 0;
+  border-radius: 20px;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+  transition: flex-grow .45s cubic-bezier(.4, 0, .2, 1), padding .45s, background .2s;
+}
+.check-card:not(.active):hover { background: #fbfcfe; }
+.check-card.active { flex-grow: 4.4; padding: 32px 42px 34px; align-items: stretch; }
+.check-num {
+  align-self: center;
+  color: #0d1117;
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1;
+}
+.check-card.active .check-num { position: absolute; top: 32px; right: 42px; }
+.check-vertical {
+  margin-top: auto;
+  color: #0d1117;
+  font-family: var(--font-heading);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.check-expanded { display: none; }
+.check-card.active .check-vertical { display: none; }
+.check-card.active .check-expanded {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.check-icon { margin-bottom: auto; }
+.check-icon img { width: 66px; height: auto; }
+.check-content { margin-top: auto; }
+.check-title {
+  display: block;
+  max-width: 520px;
+  margin-bottom: 12px;
+  color: #0d1117;
+  font-family: var(--font-heading);
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.check-desc { display: block; max-width: 620px; font-size: 16px; color: var(--ink-800); }
+@media (max-width: 960px) {
+  .checks { padding-top: 56px; }
+  .check-row { flex-direction: column; height: auto; gap: 12px; }
+  .check-card {
+    flex: none;
+    height: 76px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    border-radius: 16px;
+  }
+  .check-card.active { flex: none; height: auto; padding: 26px; }
+  .check-num { font-size: 22px; align-self: center; }
+  .check-card.active .check-num { top: 24px; right: 26px; font-size: 24px; }
+  .check-vertical {
+    margin: 0;
+    font-size: 18px;
+    writing-mode: horizontal-tb;
+    transform: none;
+    white-space: normal;
+    text-align: left;
+  }
+  .check-card.active .check-expanded { display: flex; flex-direction: column; gap: 30px; }
+  .check-icon { display: none; }
+  .check-content { margin-top: 6px; }
+  .check-title { font-size: 26px; }
+  .check-desc { font-size: 15px; }
+  .check-card.active .check-content { padding-right: 46px; }
+}
+@media (max-width: 480px) {
+  .check-vertical { font-size: 16px; }
+}
+</style>

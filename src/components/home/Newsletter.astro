@@ -1,0 +1,82 @@
+<section class="section newsletter" id="newsletter" aria-labelledby="newsletterTitle">
+  <div class="container">
+    <div class="newsletter-panel">
+      <h2 id="newsletterTitle">Dapatkan Kabar Perubahan Izin dan Peringatan Broker</h2>
+      <p>Berlangganan untuk update status izin, peringatan broker, dan panduan edukasi. Bisa berhenti kapan saja.</p>
+      <form class="newsletter-form" action="#" method="post">
+        <label class="sr-only" for="newsletterEmail">Email</label>
+        <input id="newsletterEmail" type="email" placeholder="email@anda.com" required />
+        <button class="btn btn-primary" type="submit">Berlangganan</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const newsletter = document.querySelector(".newsletter-form");
+    if (!newsletter) return;
+
+    newsletter.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const panel = newsletter.parentElement;
+      newsletter.remove();
+      const note = document.createElement("p");
+      note.className = "form-done";
+      note.textContent =
+        "Terima kasih! Konfirmasi langganan sudah dikirim ke email Anda.";
+      panel?.appendChild(note);
+    });
+  })();
+</script>
+
+<style>
+.newsletter { padding-top: 26px; padding-bottom: 0; }
+.newsletter-panel {
+  padding: 62px 48px;
+  background: var(--navy-900);
+  border-radius: 30px;
+  color: #fff;
+  text-align: center;
+}
+.newsletter-panel h2 {
+  max-width: 1100px;
+  margin-inline: auto;
+  font-size: clamp(26px, 3.1vw, 44px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.newsletter-panel p {
+  max-width: 780px;
+  margin: 18px auto 28px;
+  color: #c7d3df;
+  font-size: clamp(15px, 1.2vw, 19px);
+}
+.newsletter-form {
+  display: flex;
+  gap: 12px;
+  max-width: 720px;
+  margin-inline: auto;
+}
+.newsletter-form input {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 16px;
+  color: var(--ink-800);
+}
+.newsletter-form input::placeholder { color: #9aa3af; }
+.newsletter-form .btn { height: 56px; padding: 0 30px; border-radius: 8px; font-size: 16px; }
+:global(.form-done) { color: #6df0b8; font-size: 16px; padding: 16px 0; }
+@media (max-width: 960px) {
+  .newsletter { padding-block: 56px; }
+  .newsletter-panel { padding: 48px 26px; }
+}
+@media (max-width: 760px) {
+  .newsletter-form { flex-direction: column; }
+  .newsletter-form .btn { width: 100%; }
+}
+</style>

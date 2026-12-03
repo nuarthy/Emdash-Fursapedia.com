@@ -316,4 +316,32 @@
       if (!mobileQuery.matches) void closeMenu();
     });
   }
+
+  const desktopMenus = header?.querySelectorAll<HTMLElement>(".has-menu");
+  if (desktopMenus) {
+    const closeMenus = () => {
+      desktopMenus.forEach((item) => {
+        item.classList.remove("open");
+        item.querySelector(".nav-link")?.setAttribute("aria-expanded", "false");
+      });
+    };
+
+    desktopMenus.forEach((item) => {
+      const trigger = item.querySelector<HTMLButtonElement>(".nav-link");
+      if (!trigger) return;
+
+      trigger.addEventListener("click", () => {
+        const open = item.classList.contains("open");
+        closeMenus();
+        item.classList.toggle("open", !open);
+        trigger.setAttribute("aria-expanded", String(!open));
+      });
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest(".has-menu")) {
+        closeMenus();
+      }
+    });
+  }
 </script>

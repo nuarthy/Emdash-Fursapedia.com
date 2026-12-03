@@ -1,0 +1,246 @@
+---
+import type { HomepageData } from "../../lib/homepage";
+
+type Broker = HomepageData["directory"]["pageBrokers"][number];
+
+interface Props {
+	broker: Broker;
+}
+
+const { broker } = Astro.props;
+const data = broker.data;
+
+const platformIcons: Record<string, { src: string; alt: string }> = {
+	Desktop: {
+		src: "/assets/icons/icon-ant-design-bank-filled-navy.svg",
+		alt: "Desktop",
+	},
+	Aplikasi: {
+		src: "/assets/icons/icon-fe-app-menu-red.svg",
+		alt: "Aplikasi",
+	},
+	"Dompet digital": {
+		src: "/assets/icons/icon-ant-design-wallet-outlined-blue.svg",
+		alt: "Dompet digital",
+	},
+};
+
+const termOrder: Record<string, string[]> = {
+	exchange: ["jfx", "icdx"],
+	clearing: ["kbi", "ich"],
+};
+
+function termLabels(terms: Broker["data"]["terms"], taxonomy: string) {
+	const order = termOrder[taxonomy] ?? [];
+	return [...(terms?.[taxonomy] ?? [])]
+		.sort((a, b) => {
+			const aIndex = order.indexOf(a.slug);
+			const bIndex = order.indexOf(b.slug);
+			return (aIndex === -1 ? order.length : aIndex) - (bIndex === -1 ? order.length : bIndex);
+		})
+		.map((term) => term.label)
+		.join(" / ");
+}
+
+const verifiedDateFormatter = new Intl.DateTimeFormat("id-ID", {
+	day: "2-digit",
+	month: "2-digit",
+	year: "numeric",
+	timeZone: "Asia/Jakarta",
+});
+
+function formatVerifiedAt(value: unknown) {
+	if (typeof value !== "string" || value === "") return "";
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? "" : verifiedDateFormatter.format(date);
+}
+
+const showSpa = data.has_spa === "yes" && Boolean(data.spa_number && data.spab_number);
+const spaLabel = showSpa ? `${data.spa_number} / ${data.spab_number}` : "-";
+---
+
+<article class="broker-card">
+  <div class="broker-head">
+    <div class="broker-logo"><img src={data.logo_path} alt={`Logo ${data.name}`} /></div>
+    <div class="broker-id">
+      <h4>{data.name}</h4>
+      <p>{data.tagline}</p>
+    </div>
+    <div class="verified-date">Terakhir Diverifikasi<br /><a href="#">{formatVerifiedAt(data.verified_at)}</a></div>
+  </div>
+  <div class="broker-facts">
+    <div><small>Izin Usaha</small><b>{data.license_number}</b></div>
+    <div><small>Bursa</small><b>{termLabels(data.terms, "exchange") || "-"}</b></div>
+    <div><small>Kliring</small><b>{termLabels(data.terms, "clearing") || "-"}</b></div>
+  </div>
+  <div class="broker-mid">
+    <div class="platforms">
+      <span>Platform</span>
+      {(data.platforms ?? []).map((platform) => {
+        const icon = platformIcons[platform];
+        return icon ? (
+          <i class="ico"><img src={icon.src} alt={icon.alt} /></i>
+        ) : (
+          <i>{platform}</i>
+        );
+      })}
+    </div>
+    <span class={showSpa ? "spa" : "spa muted"}>SPA / SPAB: {spaLabel}</span>
+  </div>
+  <div class="broker-foot">
+    <div class="broker-marks">
+      <img src="/assets/icons/icon-bookmark-navy.svg" alt="Simpan" width="16" height="20" />
+      {data.verified === "yes" && (
+        <span class="verified-dot" title="Terverifikasi"><img src="/assets/icons/icon-verified-blue.svg" alt="Terverifikasi" width="12" height="12" /></span>
+      )}
+    </div>
+    <a class="btn-profile" href="#">Lihat Profil <span aria-hidden="true">→</span></a>
+  </div>
+</article>
+
+<style>
+.broker-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px 18px 14px;
+  background: #fff;
+  border: 1px solid #eef1f5;
+  border-radius: 14px;
+  transition: transform .2s, box-shadow .2s;
+}
+.broker-card:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(18, 48, 74, .1); }
+.broker-head { display: flex; align-items: flex-start; gap: 12px; }
+.broker-logo {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0b1220;
+}
+.broker-logo img { width: 100%; height: 100%; object-fit: cover; }
+.broker-id { flex: 1; min-width: 0; }
+.broker-id h4 {
+  overflow: hidden;
+  color: #0f1720;
+  font-family: var(--font-body);
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.broker-id p { margin-top: 2px; color: #5b6674; font-size: 12px; }
+.verified-date {
+  flex: none;
+  width: 92px;
+  color: #7a8492;
+  font-size: 9.5px;
+  line-height: 1.45;
+  text-align: right;
+}
+.verified-date a { color: var(--brand-blue); font-size: 11px; font-weight: 500; }
+
+.broker-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 13px 0 11px;
+  padding: 9px 11px;
+  background: var(--surface-100);
+  border-radius: 6px;
+}
+.broker-facts small { display: block; margin-bottom: 2px; color: #6b7280; font-size: 9.5px; }
+.broker-facts b {
+  display: block;
+  overflow: hidden;
+  color: #16202b;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.broker-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 13px;
+  min-height: 30px;
+}
+.platforms { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; color: #6b7280; font-size: 9.5px; }
+.platforms > span { margin-right: 3px; }
+.platforms i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid #dde2e9;
+  border-radius: 4px;
+  background: #fff;
+  color: #4b5563;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 600;
+}
+.platforms i.ico { width: 24px; padding: 0; }
+.platforms i.ico img { width: 12px; height: 12px; }
+.spa {
+  flex: none;
+  padding: 4px 8px;
+  border: 1px solid var(--green-400);
+  border-radius: 4px;
+  background: #f2fdf8;
+  color: #087a51;
+  font-size: 9.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.spa.muted { border-color: #cfd6df; background: #fff; color: #8a94a1; }
+
+.broker-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #f0f2f5;
+}
+.broker-marks { display: flex; align-items: center; gap: 8px; }
+.broker-marks img { width: 14px; height: 18px; opacity: .9; }
+.verified-dot {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--brand-blue);
+  display: grid;
+  place-items: center;
+}
+.verified-dot img { width: 12px; height: 12px; }
+.btn-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 6px;
+  background: var(--brand-blue);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background .2s;
+}
+.btn-profile:hover { background: var(--brand-blue-dark); }
+@media (max-width: 1280px) {
+  .verified-date { width: 84px; }
+}
+@media (max-width: 480px) {
+  .verified-date { display: none; }
+  .broker-id h4 { font-size: 15.5px; }
+  .spa { font-size: 9px; padding: 3px 6px; }
+}
+</style>
