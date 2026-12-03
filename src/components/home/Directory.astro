@@ -47,6 +47,8 @@ const {
 } = Astro.props;
 ---
 
+<p class="sr-only" id="filterStatus" aria-live="polite"></p>
+
 <section class="section directory" id="direktori" aria-labelledby="directoryTitle">
   <div class="container">
     <div class="dir-head">
@@ -171,6 +173,117 @@ const {
   </div>
 </section>
 
+<script is:inline>
+  (() => {
+    const status = document.getElementById("filterStatus");
+    let controller;
+    let requestToken = 0;
+
+    const setBusy = (busy) => {
+      const form = document.querySelector("#direktori .filter-panel");
+      form?.setAttribute("aria-busy", String(busy));
+      form?.querySelectorAll("button[type=submit]").forEach((button) => {
+        button.disabled = busy;
+      });
+    };
+
+    const load = async (url, { push = true, focusSubmit = false } = {}) => {
+      const token = ++requestToken;
+      controller?.abort();
+      controller = new AbortController();
+      let focusTarget = null;
+
+      if (status) status.textContent = "Memuat hasil filter...";
+      setBusy(true);
+
+      try {
+        const response = await fetch(`${url.pathname}${url.search}`, {
+          headers: { "X-Requested-With": "fetch" },
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const html = await response.text();
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const next = doc.getElementById("direktori");
+        const current = document.getElementById("direktori");
+        if (!next || !current) throw new Error("Directory section missing");
+
+        current.replaceWith(next);
+        if (push) {
+          window.history.pushState({}, "", `${url.pathname}${url.search}#direktori`);
+        }
+
+        if (status) {
+          status.textContent =
+            next.querySelector(".list-head p")?.textContent ?? "Hasil filter diperbarui.";
+        }
+        if (focusSubmit) {
+          focusTarget = next.querySelector(".filter-buttons button[type=submit]");
+        }
+      } catch (error) {
+        if (error.name === "AbortError") return;
+        if (status) status.textContent = "Gagal memuat hasil filter. Memuat ulang halaman.";
+        window.location.assign(url.href);
+      } finally {
+        if (token === requestToken) {
+          setBusy(false);
+          focusTarget?.focus({ preventScroll: true });
+        }
+      }
+    };
+
+    document.addEventListener("submit", (event) => {
+      const form = event.target;
+      if (
+        !(form instanceof HTMLFormElement) ||
+        !form.classList.contains("filter-panel") ||
+        !form.closest("#direktori")
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      const params = new URLSearchParams();
+      for (const [key, value] of new FormData(form)) {
+        if (typeof value === "string" && value !== "") params.append(key, value);
+      }
+
+      const url = new URL(form.action, window.location.href);
+      url.search = params.toString();
+      url.hash = "direktori";
+      void load(url, { push: true, focusSubmit: true });
+    });
+
+    document.addEventListener("click", (event) => {
+      if (
+        !(event.target instanceof Element) ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0
+      ) {
+        return;
+      }
+
+      const link = event.target.closest("#direktori a");
+      if (!(link instanceof HTMLAnchorElement)) return;
+      if (!link.matches(".sort-btn, .pagination a, .filter-buttons a")) return;
+
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+
+      event.preventDefault();
+      void load(url);
+    });
+
+    window.addEventListener("popstate", () => {
+      void load(new URL(window.location.href), { push: false });
+    });
+  })();
+</script>
+
 <style>
 .directory { padding-top: 22px; }
 .dir-head {
@@ -188,6 +301,7 @@ const {
   border-radius: 20px;
   box-shadow: var(--shadow-soft);
 }
+.filter-panel[aria-busy="true"] { opacity: .65; }
 .filter-search {
   position: relative;
   display: flex;
