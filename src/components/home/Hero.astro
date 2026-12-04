@@ -132,10 +132,12 @@ const glowSvg = glowSvgRaw
   :global(.hero-motion) .hero-title-caret { display: none; }
 }
 .hero-glow {
+  --glow-width: min(1536px, 100vw);
   position: relative;
   display: block;
-  width: min(1536px, 100vw);
-  margin: -20px auto -28px;
+  width: var(--glow-width);
+  margin: -20px 0 -28px;
+  margin-inline: calc((100% - var(--glow-width)) / 2);
   mix-blend-mode: lighten;
   transform: translateY(2px);
   pointer-events: none;
